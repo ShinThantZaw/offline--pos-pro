@@ -18,7 +18,7 @@ jobs:
       - name: Setup Capacitor Android
         run: |
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npx cap init "X-Mart Pro" "com.xmart.pro" --web-dir www
           npx cap init "Offline POS Pro" "com.thukha.offlinepos" --web-dir=www
           npx cap add android
           npx cap copy android
