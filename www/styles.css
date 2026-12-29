@@ -48,7 +48,7 @@ header h1 { margin: 0; font-size: 18px; color: var(--white); }
   border-color: var(--green-bright);
 }
 
-main { padding: 12px; max-width: 960px; margin: auto; }
+main { padding: 12px; max-width: 1080px; margin: auto; }
 .tab { display: none; }
 .tab.active { display: block; }
 
@@ -109,7 +109,7 @@ main { padding: 12px; max-width: 960px; margin: auto; }
   background: linear-gradient(135deg, var(--white) 0%, var(--sky-bg) 100%);
   border-left: 5px solid var(--green);
 }
-.active-stock-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.active-stock-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
 .active-stock-left { display: flex; align-items: center; gap: 10px; }
 .active-thumb {
   width: 56px;
@@ -165,6 +165,7 @@ main { padding: 12px; max-width: 960px; margin: auto; }
 
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 8px; margin-bottom: 12px; }
 .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; }
+.grid-form > h3 { grid-column: 1 / -1; margin: 0 0 4px; }
 
 .item-btn {
   background: var(--white);
@@ -225,6 +226,7 @@ button, .btn { border: 0; cursor: pointer; text-align: center; font-weight: 600;
 button.success, .btn.success { background: var(--green); color: var(--white); }
 button.sky, .btn.sky { background: var(--sky-btn); color: var(--white); }
 button.dark, .btn.dark { background: var(--black); color: var(--white); }
+.period-btn.active { background: var(--green-bright); color: var(--black); }
 
 .summary-line {
   display: flex;
@@ -250,8 +252,26 @@ button.dark, .btn.dark { background: var(--black); color: var(--white); }
 .tag.income { background: var(--green-soft); color: var(--green); border: 1px solid var(--green-bright); }
 .tag.expense { background: var(--black); color: var(--sky-border); }
 
+/* Excel-style Grid */
+.table-wrap { overflow-x: auto; padding: 0; }
+.excel-table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 720px; }
+.excel-table th, .excel-table td {
+  border: 1px solid var(--border);
+  padding: 7px 9px;
+  text-align: left;
+  white-space: nowrap;
+}
+.excel-table th {
+  background: var(--black);
+  color: var(--white);
+  position: sticky;
+  top: 0;
+}
+.excel-table tr:nth-child(even) td { background: #f8fafc; }
+.excel-table td.num, .excel-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+
 .modal { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
-.modal-box { background: var(--white); padding: 16px; border-radius: 12px; max-width: 360px; width: 100%; border: 2px solid var(--green); }
+.modal-box { background: var(--white); padding: 16px; border-radius: 12px; max-width: 380px; width: 100%; border: 2px solid var(--green); }
 
 .thermal-paper {
   width: 58mm;
@@ -265,6 +285,7 @@ button.dark, .btn.dark { background: var(--black); color: var(--white); }
   padding: 6px;
   border: 1px dashed #000;
 }
+.thermal-paper.w80 { width: 80mm; }
 .tr-center { text-align: center; }
 .tr-hr { border-top: 1px dashed #000; margin: 6px 0; }
 .tr-row { display: flex; justify-content: space-between; gap: 6px; }
@@ -276,9 +297,9 @@ button.dark, .btn.dark { background: var(--black); color: var(--white); }
   .stock-metrics { grid-template-columns: repeat(2, 1fr); }
 }
 @media print {
-  @page { size: 58mm auto; margin: 0; }
+  @page { size: auto; margin: 0; }
   header, main, #receipt-modal .row { display: none !important; }
   .modal { position: static; background: none; padding: 0; display: block; }
-  .modal-box { border: 0; box-shadow: none; max-width: 58mm; padding: 0; }
-  .thermal-paper { width: 58mm; border: 0; margin: 0; padding: 2mm; }
+  .modal-box { border: 0; box-shadow: none; max-width: 80mm; padding: 0; }
+  .thermal-paper { width: 100%; border: 0; margin: 0; padding: 2mm; }
 }
