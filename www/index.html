@@ -4,15 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f172a" />
-  <title>Offline POS Pro</title>
+  <title>X-Mart Pro</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <header>
     <div class="top-bar">
       <div>
-        <h1 id="header-shop-name">Offline POS Pro</h1>
-        <small id="app-version-label" class="sub-ver">v1.6 • Schema v7 (Final)</small>
+        <h1 id="header-shop-name">X-Mart Pro</h1>
+        <small id="app-version-label" class="sub-ver">v2.0 • Schema v8 (X-Mart Pro)</small>
       </div>
       <div class="top-badges">
         <span id="session-badge" class="badge sky-badge">Session: CLOSED</span>
@@ -24,7 +24,9 @@
       <button data-tab="inventory">Inventory</button>
       <button data-tab="po">PO</button>
       <button data-tab="ledger">Expense / Income</button>
+      <button data-tab="account">Account</button>
       <button data-tab="finance">Finance</button>
+      <button data-tab="settings">Settings</button>
     </nav>
   </header>
 
@@ -60,6 +62,7 @@
         <div class="row">
           <button id="btn-cam-toggle" class="success">Start Camera Scan</button>
           <button id="btn-cam-stop" class="dark">Stop Camera</button>
+          <button id="btn-cam-torch" class="sky">Torch</button>
           <label class="btn sky">
             Scan Image
             <input type="file" id="barcode-file" accept="image/*" hidden />
@@ -101,7 +104,8 @@
         <h3>Current Bill</h3>
         <div id="cart-list"></div>
         <div class="row">
-          <input id="customer-name" placeholder="ဝယ်သူအမည် (Credit/Receipt အတွက်)" />
+          <select id="customer-select"><option value="">Walk-in Customer</option></select>
+          <input id="customer-name" placeholder="ဝယ်သူအမည် (Custom / Receipt)" />
           <input id="discount-input" type="number" min="0" placeholder="Discount" />
           <select id="pay-method">
             <option value="CASH">Cash</option>
@@ -129,6 +133,7 @@
           <div class="summary-line">
             <span>Subtotal: <strong id="cart-sub">0</strong></span>
             <span>Discount: <strong id="cart-disc">0</strong></span>
+            <span>Tax: <strong id="cart-tax">0</strong></span>
             <span id="pay-short-note" class="short-note"></span>
           </div>
         </div>
@@ -153,8 +158,17 @@
         <input type="hidden" id="p-id" />
         <input id="p-sku" placeholder="SKU / Barcode" />
         <input id="p-name" placeholder="ပစ္စည်းအမည်" required />
-        <input id="p-cat" placeholder="Category" value="General" />
-        <input id="p-unit" placeholder="Unit (pcs, kg, pack)" value="pcs" />
+        <input id="p-cat" list="cat-datalist" placeholder="Category" value="General" />
+        <datalist id="cat-datalist"></datalist>
+        <input id="p-unit" list="unit-datalist" placeholder="Unit (pcs, kg, pack)" value="pcs" />
+        <datalist id="unit-datalist">
+          <option value="pcs">
+          <option value="pack">
+          <option value="box">
+          <option value="kg">
+          <option value="bottle">
+          <option value="dozen">
+        </datalist>
         <input id="p-cost" type="number" min="0" placeholder="ဝယ်ဈေး" required />
         <input id="p-price" type="number" min="0" placeholder="ရောင်းဈေး" required />
         <input id="p-stock" type="number" placeholder="လက်ကျန်" required />
@@ -180,7 +194,8 @@
     <!-- PURCHASE ORDER -->
     <section id="tab-po" class="tab">
       <form id="form-po" class="card grid-form">
-        <input id="po-supplier" placeholder="Supplier အမည်" required />
+        <select id="po-vendor-select"><option value="">-- Vendor ရွေးပါ (Optional) --</option></select>
+        <input id="po-supplier" placeholder="Supplier / Vendor အမည်" required />
         <select id="po-product"></select>
         <input id="po-qty" type="number" min="1" placeholder="အရေအတွက်" required />
         <input id="po-cost" type="number" min="0" placeholder="စုစုပေါင်း ဝယ်ဈေး" required />
@@ -225,15 +240,40 @@
       <div id="ledger-list"></div>
     </section>
 
+    <!-- ACCOUNT (EXCEL GRID, P&L, PERIOD REPORTS) -->
+    <section id="tab-account" class="tab">
+      <div class="card">
+        <div class="active-stock-head">
+          <h3>Accounting & Excel Ledger</h3>
+          <div class="row" style="margin:0">
+            <button class="sky period-btn active" data-period="DAILY">Daily</button>
+            <button class="dark period-btn" data-period="WEEKLY">Weekly</button>
+            <button class="dark period-btn" data-period="MONTHLY">Monthly</button>
+            <button class="dark period-btn" data-period="YEARLY">Yearly</button>
+          </div>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <select id="acc-view">
+            <option value="LEDGER">General Ledger (All)</option>
+            <option value="PNL">Profit & Loss Summary</option>
+            <option value="RECEIVABLE">Customer Receivables (အကြွေးရရန်)</option>
+            <option value="PAYABLE">Vendor Payables (PO / အကြွေး)</option>
+          </select>
+          <input type="date" id="acc-from" />
+          <input type="date" id="acc-to" />
+          <input id="acc-search" placeholder="အမှတ်စဉ် / အမည် / အမျိုးအစား ရှာရန်" />
+          <button id="btn-export-xls" class="success">Export Excel (.xls)</button>
+        </div>
+      </div>
+
+      <div id="acc-kpi" class="card"></div>
+      <div class="card table-wrap">
+        <table id="acc-table" class="excel-table"></table>
+      </div>
+    </section>
+
     <!-- FINANCE & SHOP PROFILE -->
     <section id="tab-finance" class="tab">
-      <form id="form-shop" class="card grid-form">
-        <input id="shop-name" placeholder="ဆိုင် / လုပ်ငန်း အမည်" required />
-        <input id="shop-phone" placeholder="ဆိုင် ဖုန်းနံပါတ်" required />
-        <input id="shop-footer" placeholder="ဘောင်ချာအောက်ခြေစာ" />
-        <button type="submit" class="success">Save Shop Info</button>
-      </form>
-
       <div class="card row">
         <label>From <input type="date" id="fin-from" /></label>
         <label>To <input type="date" id="fin-to" /></label>
@@ -259,6 +299,57 @@
       <div class="card">
         <h3>Stock & Audit Log</h3>
         <div id="audit-list"></div>
+      </div>
+    </section>
+
+    <!-- SETTINGS (SHOP, CUSTOMERS, VENDORS, POS CONFIG) -->
+    <section id="tab-settings" class="tab">
+      <form id="form-shop" class="card grid-form">
+        <h3>Shop Profile</h3>
+        <input id="shop-name" placeholder="ဆိုင် / လုပ်ငန်း အမည်" required />
+        <input id="shop-phone" placeholder="ဆိုင် ဖုန်းနံပါတ်" required />
+        <input id="shop-address" placeholder="လိပ်စာ (Optional)" />
+        <input id="shop-footer" placeholder="ဘောင်ချာအောက်ခြေစာ" />
+        <button type="submit" class="success">Save Shop Info</button>
+      </form>
+
+      <form id="form-pos-settings" class="card grid-form">
+        <h3>POS & Scanner Preferences</h3>
+        <input id="cfg-tax" type="number" min="0" max="100" step="0.1" placeholder="Tax % (ဥပမာ 5)" />
+        <input id="cfg-currency" placeholder="Currency (MMK)" value="MMK" />
+        <select id="cfg-width">
+          <option value="58mm">Thermal 58mm</option>
+          <option value="80mm">Thermal 80mm</option>
+        </select>
+        <input id="cfg-pin" type="password" placeholder="Admin PIN (Optional)" />
+        <label class="toggle-chip"><input type="checkbox" id="cfg-beep" checked /> Scan Beep & Vibrate</label>
+        <button type="submit" class="sky">Save Settings</button>
+      </form>
+
+      <div class="card">
+        <h3>Customers Directory</h3>
+        <form id="form-customer" class="row">
+          <input type="hidden" id="cust-id" />
+          <input id="cust-name" placeholder="Customer အမည်" required />
+          <input id="cust-phone" placeholder="ဖုန်း" />
+          <input id="cust-addr" placeholder="လိပ်စာ" />
+          <input id="cust-limit" type="number" min="0" placeholder="Credit Limit" />
+          <button type="submit" class="success">Save Customer</button>
+        </form>
+        <div id="customer-list"></div>
+      </div>
+
+      <div class="card">
+        <h3>Vendors Directory</h3>
+        <form id="form-vendor" class="row">
+          <input type="hidden" id="vend-id" />
+          <input id="vend-name" placeholder="Vendor / Supplier အမည်" required />
+          <input id="vend-phone" placeholder="ဖုန်း" />
+          <input id="vend-addr" placeholder="လိပ်စာ" />
+          <input id="vend-note" placeholder="မှတ်ချက် / Terms" />
+          <button type="submit" class="sky">Save Vendor</button>
+        </form>
+        <div id="vendor-list"></div>
       </div>
     </section>
   </main>
